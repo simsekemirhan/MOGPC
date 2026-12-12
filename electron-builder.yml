@@ -1,0 +1,44 @@
+# MOG — electron-builder yapılandırması (Windows x64, NSIS Setup.exe)
+# package.json'a dokunmadan çalışması için ana dosya ve ek meta veriler burada verilir.
+appId: com.mog.desktop
+productName: MOG
+copyright: Copyright © MOG
+directories:
+  output: release
+  buildResources: build
+extraMetadata:
+  main: electron/main.cjs
+files:
+  - electron/**/*
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+extraResources:
+  # CI: native/MogHelper.cs csc.exe ile derlenir ve buraya konur (scripts/build-helper.cmd)
+  - from: native-build/
+    to: native/
+    filter:
+      - "MogHelper.exe"
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # İmzasız derleme sorun çıkarmasın: sertifika yoksa imzalama atlanır
+  signAndEditExecutable: false
+  artifactName: MOG-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: MOG
+  uninstallDisplayName: MOG
+  deleteAppDataOnUninstall: false
+  # Kaldırırken Windows kabuğunun görünür olduğundan emin ol (gizli kalmış görev çubuğu vb.)
+  include: build/installer.nsh
+# Depo bilgisi (GitHub Releases) CI'da GITHUB_REPOSITORY'den otomatik alınır; yoksa publish atlanır.
+publish:
+  provider: github
+  releaseType: release
